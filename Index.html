@@ -50,7 +50,18 @@ canvas:focus{outline:none}
 header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:4}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
 </style>
-<script>window.LB=(g,v)=>{try{const k='lb_'+g,a=JSON.parse(localStorage.getItem(k))||[],u=window.USER||'invitado',x=a.find(z=>z.u===u);if(x){if(v<=x.s)return;x.s=v}else a.push({u,s:v});a.sort((m,n)=>n.s-m.s);localStorage.setItem(k,JSON.stringify(a.slice(0,10)))}catch(err){}};window.USER=null;try{window.USER=localStorage.getItem('hubuser')||null}catch(e){}</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL='https://lnvpdaanghsyobeyolvs.supabase.co';
+const SUPABASE_KEY='sb_publishable_1CP_FBF5nlABLs2ftEy8FQ_8OWTbcu-';
+const EMAIL_DOMAIN='miniarcade.app'; // dominio inventado: el usuario entra solo con nombre, Supabase lo guarda como nombre@dominio
+const sb=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+window.USER=null;window.UID=null;window.MY={g1:0,g2:0,g3:0};
+window.myBest=g=>{if(window.UID)return window.MY[g]||0;try{return +localStorage.getItem('guest_'+g)||0}catch(e){return 0}};
+window.LB=(g,v)=>{v=Math.floor(v);if(!(v>myBest(g)))return;
+ if(window.UID&&sb){window.MY[g]=v;sb.rpc('submit_score',{g:g,v:v}).then(r=>{if(r.error)console.error(r.error);else if(window.lbR)window.lbR()})}
+ else if(!window.UID){try{localStorage.setItem('guest_'+g,v)}catch(e){}}};
+</script>
 </head><body>
 <header><h1>🎮 Mini Arcade</h1><div><span id="who"></span> <button id="lgb" class="pri"></button></div></header>
 
@@ -79,12 +90,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 </div></section>
 
 <div id="login" class="ov" hidden><div class="box">
- <b>Iniciar sesión</b>
- <input id="u" placeholder="Usuario (mín. 3 caracteres)" autocomplete="off">
- <input id="p" type="password" placeholder="Contraseña (mín. 4 caracteres)">
+ <b id="lt">Iniciar sesión</b>
+ <input id="u" placeholder="Nombre de usuario" autocomplete="username">
+ <input id="p" type="password" placeholder="Contraseña (mín. 6 caracteres)" autocomplete="current-password">
 
  <p id="err" class="small" style="color:#e53935"></p>
- <button class="pri" id="ok">Entrar</button><button id="cancel">Cancelar</button>
+ <button class="pri" id="ok">Entrar</button><button id="sw" style="background:none;border:none;text-decoration:underline;padding:4px">¿No tienes cuenta? Crea una</button><button id="cancel">Cancelar</button>
 </div></div>
 
 <script>
@@ -92,7 +103,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
 const cv=document.getElementById('c1'),ctx=cv.getContext('2d'),W=400,H=600;cv.width=W;cv.height=H;
 let P,plats,state='menu',score=0,best=0,keys={},touch=0,top,frame=0,lastT='n',lastL=1,banner=0,msg='',msgT=0;
-try{best=+localStorage.getItem('stbest_'+(window.USER||'invitado'))||0}catch(e){}
+best=myBest('g1');
 const lvl=()=>1+Math.floor(score/1200);
 const STARS=Array.from({length:70},()=>[Math.random()*400,Math.random()*600,1+Math.random()*1.6]);
 function reset(){score=0;frame=0;plats=[];lastT='n';lastL=1;banner=0;msgT=0;
@@ -115,7 +126,7 @@ function gen(){
  plats.push(p);
 }
 const hzRect=p=>{const sp=p.haz==='spike',w=sp?10:20,h=sp?9:18;return{x:p.x+p.hf*(p.w-w),y:p.y-h,w,h}};
-function die(){state='over';LB('g1',Math.floor(score/10));if(Math.floor(score/10)>best){best=Math.floor(score/10);try{localStorage.setItem('stbest_'+(window.USER||'invitado'),best)}catch(e){}}}
+function die(){state='over';LB('g1',Math.floor(score/10));if(Math.floor(score/10)>best)best=Math.floor(score/10);}
 function step(){
  frame++;
  const ax=Math.max(-1,Math.min(1,((keys.ArrowRight||keys.d||keys.D)?1:0)-((keys.ArrowLeft||keys.a||keys.A)?1:0)+touch));
@@ -193,18 +204,17 @@ document.addEventListener('pointerdown',()=>{window.focus();cv.focus()});
 function rs(){const iw=innerWidth,ih=innerHeight;let w=Math.min(iw-16,460);if(ih>=420)w=Math.min(w,(ih-120)*2/3);w=Math.max(w,220);cv.style.width=w+'px';cv.style.height=(w*1.5)+'px'}
 addEventListener('resize',rs);rs();
 reset();requestAnimationFrame(loop);cv.focus();
-window.G1enter=()=>{try{best=+localStorage.getItem('stbest_'+(window.USER||'invitado'))||0}catch(e){}reset();state='menu';rs();cv.focus()};
+window.G1enter=()=>{best=myBest('g1');reset();state='menu';rs();cv.focus()};
 })();
 </script>
 <script>
 (()=>{
 const c=document.getElementById('c2'),x=c.getContext('2d'),N=15,S=20;c.width=c.height=N*S;
 let s,d,nd,f,sc=0,st='menu',best=0,lt=0,sx=0,sy=0;
-const bk=()=>'snbest_'+(window.USER||'invitado');
 function food(){do{f={x:Math.random()*N|0,y:Math.random()*N|0}}while(s.some(p=>p.x===f.x&&p.y===f.y))}
 function rst(){s=[{x:7,y:7},{x:6,y:7},{x:5,y:7}];d=nd={x:1,y:0};sc=0;food()}
 function tick(){d=nd;const h={x:(s[0].x+d.x+N)%N,y:(s[0].y+d.y+N)%N};
- if(s.some(p=>p.x===h.x&&p.y===h.y)){st='over';LB('g2',sc);if(sc>best){best=sc;try{localStorage.setItem(bk(),best)}catch(e){}}return}
+ if(s.some(p=>p.x===h.x&&p.y===h.y)){st='over';LB('g2',sc);if(sc>best)best=sc;return}
  s.unshift(h);if(h.x===f.x&&h.y===f.y){sc++;food()}else s.pop()}
 function go(a,b){if(!(a===-d.x&&b===-d.y))nd={x:a,y:b}}
 function start(){rst();st='play'}
@@ -223,7 +233,7 @@ document.addEventListener('keydown',e=>{if(!window.G2on)return;const k=e.key.toL
 c.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;if(st!=='play')start()});
 c.addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;
  if(Math.abs(dx)>Math.abs(dy))go(dx>0?1:-1,0);else go(0,dy>0?1:-1)});
-window.G2enter=()=>{try{best=+localStorage.getItem(bk())||0}catch(e){}rst();st='menu';c.focus()};
+window.G2enter=()=>{best=myBest('g2');rst();st='menu';c.focus()};
 rst();requestAnimationFrame(loop);
 })();
 </script>
@@ -245,7 +255,12 @@ const price=i=>Math.ceil(UP[i].cost*Math.pow(1.15,ck.l[i]));
 const pc=()=>(1+UP.reduce((a,u,i)=>a+(u.type==='c'?ck.l[i]*u.v:0),0))*mul();
 const ps=()=>UP.reduce((a,u,i)=>a+(u.type==='s'?ck.l[i]*u.v:0),0)*mul();
 const done=()=>ck.l.filter(x=>x>=10).length;
-function ckSave(){if(ck&&ck.k)LB('g3',Math.floor(ck.t));if(ck&&ck.k)try{localStorage.setItem(ck.k,JSON.stringify({c:ck.c,t:ck.t,l:ck.l,r:ck.r,m:ck.m,oc:ck.oc,os:ck.os,ec:ck.ec,es:ck.es}))}catch(e){}}
+let lastCloud=0;
+function ckData(){return {c:ck.c,t:ck.t,l:ck.l,r:ck.r,m:ck.m,oc:ck.oc,os:ck.os,ec:ck.ec,es:ck.es}}
+function ckSave(force){if(!ck||ck.uid!==(window.UID||null))return;LB('g3',Math.floor(ck.t));
+ try{localStorage.setItem('ckprog2_'+(ck.uid||'guest'),JSON.stringify(ckData()))}catch(e){}
+ if(ck.uid&&sb&&(force||Date.now()-lastCloud>8000)){lastCloud=Date.now();sb.from('progress').upsert({user_id:ck.uid,data:ckData()}).then(r=>{if(r.error)console.error(r.error)})}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)ckSave(true)});
 function st(el,t){if(el.textContent!==t)el.textContent=t}
 function pop(x,y,n,small){const el=document.createElement('div');el.className='pop';el.textContent='+'+nf(n)+(small?'':(n>=2?' galletas':' galleta'));
  el.style.left=(x+(Math.random()*40-20))+'px';el.style.top=y+'px';
@@ -268,39 +283,74 @@ function shopR(){const row=(L,own,eq,key)=>L.map((s,i)=>{const o=own.includes(i)
  $('ck-shop').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=+b.dataset.i,L=k==='c'?CS:RS,own=k==='c'?ck.oc:ck.os;
   if(!own.includes(i)){if(ck.m<L[i][2])return;ck.m-=L[i][2];own.push(i)}
   if(k==='c')ck.ec=i;else ck.es=i;ckSave();shopR();ckR()})}
-window.G3enter=()=>{const k='ckprog2_'+(window.USER||'invitado');let q=null;try{q=JSON.parse(localStorage.getItem(k))}catch(e){}q=q||{};
- ck={k,c:q.c||0,t:q.t||0,r:q.r||0,m:q.m||0,l:UP.map((u,i)=>q.l&&q.l[i]||0),oc:q.oc||[0],os:q.os||[0],ec:q.ec||0,es:q.es||0};armed=false;lastKey='';
+window.G3enter=async()=>{ck=null;const uid=window.UID||null;let q=null;
+ try{q=JSON.parse(localStorage.getItem('ckprog2_'+(uid||'guest')))}catch(e){}
+ if(uid&&sb){try{const r=await sb.from('progress').select('data').eq('user_id',uid).maybeSingle();const d=r.data&&r.data.data;if(d&&(!q||(d.t||0)>=(q.t||0)))q=d}catch(e){}}
+ if(!window.G3on)return;q=q||{};
+ ck={uid,c:q.c||0,t:q.t||0,r:q.r||0,m:q.m||0,l:UP.map((u,i)=>q.l&&q.l[i]||0),oc:q.oc||[0],os:q.os||[0],ec:q.ec||0,es:q.es||0};armed=false;lastKey='';
  $('ck-up').innerHTML=UP.map((u,i)=>`<button class="up" data-i="${i}"><span><b class="a"></b><br><small class="b"></small></span><span class="pr"></span></button>`).join('');
  $('ck-up').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(ck.c>=price(i)){ck.c-=price(i);ck.l[i]++;ckR();ckSave()}});
  $('ck-shop').hidden=true;shopR();ckR()};
 $('ck-st').onclick=()=>{$('ck-shop').hidden=!$('ck-shop').hidden;if(!$('ck-shop').hidden)shopR()};
 $('ck-rs').onclick=()=>{if(!ck||done()<24)return;const b=$('ck-rs');
  if(!armed){armed=true;b.textContent='¿Seguro? Pierdes galletas y mejoras. Pulsa otra vez';setTimeout(()=>{armed=false;if(ck)ckR()},3000);return}
- armed=false;ck.r++;ck.m+=10*ck.r;ck.c=0;ck.l=UP.map(()=>0);ckSave();shopR();ckR()};
+ armed=false;ck.r++;ck.m+=10*ck.r;ck.c=0;ck.l=UP.map(()=>0);ckSave(true);shopR();ckR()};
 $('ck').onclick=e=>{if(!ck)return;const n=pc();ck.c+=n;ck.t+=n;ckR();const r=$('ck').getBoundingClientRect();pop(e.clientX||r.left+r.width/2,e.clientY||r.top+r.height/2,n,0)};
 let tk=0;setInterval(()=>{if(!window.G3on||!ck)return;const g=ps()/10;ck.c+=g;ck.t+=g;ckR();if(++tk%50===0)ckSave()},100);
 setInterval(()=>{if(!window.G3on||!ck)return;const cs=$('cur').children;if(!cs.length)return;const el=cs[Math.random()*cs.length|0];
  el.classList.remove('pk');void el.offsetWidth;el.classList.add('pk');const r=el.getBoundingClientRect();pop(r.left+r.width/2,r.top,ps()/5,1);
  const b=$('ck');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')},200);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function lbR(){const u=window.USER||'invitado',rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
- let cp=0;try{cp=Math.floor(JSON.parse(rd('ckprog2_'+u)).t)||0}catch(e){}
- const mine={g1:+rd('stbest_'+u)||0,g2:+rd('snbest_'+u)||0,g3:cp};
+async function lbR(){const u=window.USER||'invitado';
  const T=[['g1','🟧 Salto Torre','m'],['g2','🐍 Serpiente','puntos'],['g3','🍪 Cookie Clicker','galletas']];
- $('lb').innerHTML=T.map(t=>{let a=[];try{a=JSON.parse(localStorage.getItem('lb_'+t[0]))||[]}catch(e){}
-  return `<div class="card"><h3>${t[1]}</h3>`+(a.length?'<ol style="margin:0;padding-left:22px;font-size:14px">'+a.slice(0,5).map(x=>`<li>${esc(x.u)} · <b>${fmt(x.s)}</b> ${t[2]}</li>`).join('')+'</ol>':'<p>Aún sin puntuaciones.</p>')+`<p class="me">Tu mejor marca (${esc(u)}): <b>${fmt(mine[t[0]])}</b> ${t[2]}</p></div>`}).join('')}
-function rec(){const u=window.USER||'invitado',g=k=>{try{return localStorage.getItem(k)||0}catch(e){return 0}};
- lbR()}
+ const rows=await Promise.all(T.map(async t=>{try{const r=await sb.from('leaderboard').select('username,score').eq('game',t[0]).order('score',{ascending:false}).limit(5);return r.error?null:r.data}catch(e){return null}}));
+ $('lb').innerHTML=T.map((t,i)=>{const a=rows[i];
+  return `<div class="card"><h3>${t[1]}</h3>`+(a===null?'<p>No se pudo cargar la clasificación.</p>':a.length?'<ol style="margin:0;padding-left:22px;font-size:14px">'+a.map(x=>`<li>${esc(x.username)} · <b>${fmt(x.score)}</b> ${t[2]}</li>`).join('')+'</ol>':'<p>Aún sin puntuaciones.</p>')+`<p class="me">Tu mejor marca (${esc(u)}): <b>${fmt(myBest(t[0]))}</b> ${t[2]}</p></div>`}).join('')}
+window.lbR=lbR;
+function rec(){lbR()}
 function head(){$('who').textContent=window.USER?'👤 '+window.USER:'';$('lgb').textContent=window.USER?'Salir':'Iniciar sesión'}
-function view(v){ckSave();['home','g1','g2','g3'].forEach(k=>$(k).hidden=k!==v);window.G1on=v==='g1';window.G2on=v==='g2';window.G3on=v==='g3';
+function view(v){ckSave(true);['home','g1','g2','g3'].forEach(k=>$(k).hidden=k!==v);window.G1on=v==='g1';window.G2on=v==='g2';window.G3on=v==='g3';
  if(v==='home')rec();if(v==='g1')G1enter();if(v==='g2')G2enter();if(v==='g3')G3enter();window.scrollTo(0,0)}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>view(b.dataset.go));
-$('lgb').onclick=()=>{if(window.USER){view('home');window.USER=null;try{localStorage.removeItem('hubuser')}catch(e){}head();rec()}else{$('err').textContent='';$('login').hidden=false;$('u').focus()}};
+let mode='login';
+const err=m=>{$('err').textContent=m};
+function setMode(m){mode=m;$('lt').textContent=m==='login'?'Iniciar sesión':'Crear cuenta';$('ok').textContent=m==='login'?'Entrar':'Crear cuenta';$('sw').textContent=m==='login'?'¿No tienes cuenta? Crea una':'¿Ya tienes cuenta? Inicia sesión';err('')}
+function msg(m){m=String(m||'');if(/already registered/i.test(m))return 'Ese nombre de usuario ya existe.';if(/invalid login/i.test(m))return 'Usuario o contraseña incorrectos.';if(/invalid/i.test(m)&&/email/i.test(m))return 'Supabase rechaza el dominio de correo interno. Cambia EMAIL_DOMAIN en el código.';return m}
+async function afterLogin(user){let name=null;
+ try{const r=await sb.from('profiles').select('username').eq('id',user.id).maybeSingle();name=r.data&&r.data.username}catch(e){}
+ if(!name){name=(user.email||'').split('@')[0];try{await sb.from('profiles').insert({id:user.id,username:name})}catch(e){}}
+ window.UID=user.id;window.USER=name;window.MY={g1:0,g2:0,g3:0};
+ try{const r=await sb.from('scores').select('game,score').eq('user_id',user.id);(r.data||[]).forEach(x=>{window.MY[x.game]=Number(x.score)})}catch(e){}
+ head();rec()}
+$('lgb').onclick=async()=>{view('home');
+ if(window.USER){if(sb)await sb.auth.signOut();window.USER=null;window.UID=null;window.MY={g1:0,g2:0,g3:0};head();rec()}
+ else{setMode('login');$('u').value='';$('p').value='';$('login').hidden=false;$('u').focus()}};
 $('cancel').onclick=()=>$('login').hidden=true;
-$('ok').onclick=()=>{const u=$('u').value.trim(),p=$('p').value;
- if(u.length<3){$('err').textContent='El usuario necesita al menos 3 caracteres.';return}
- if(p.length<4){$('err').textContent='La contraseña necesita al menos 4 caracteres.';return}
- view('home');window.USER=u;try{localStorage.setItem('hubuser',u)}catch(e){}$('p').value='';$('login').hidden=true;head();rec()};
+$('sw').onclick=()=>setMode(mode==='login'?'signup':'login');
+$('p').addEventListener('keydown',e=>{if(e.key==='Enter')$('ok').click()});
+$('ok').onclick=async()=>{if(!sb){err('No se pudo conectar con el servidor.');return}
+ const u=$('u').value.trim().toLowerCase(),p=$('p').value;
+ if(!/^[a-z0-9_]{3,20}$/.test(u)){err('Usuario: de 3 a 20 caracteres, solo letras, números o _.');return}
+ if(p.length<6){err('La contraseña necesita al menos 6 caracteres.');return}
+ $('ok').disabled=true;err('');
+ try{
+  const email=u+'@'+EMAIL_DOMAIN;let user;
+  if(mode==='signup'){
+   const r=await sb.auth.signUp({email,password:p});
+   if(r.error){err(msg(r.error.message));return}
+   if(!r.data.session){err('Cuenta creada, pero Supabase exige confirmar el correo. Desactiva "Confirm email" en Authentication > Providers > Email.');return}
+   user=r.data.user;
+   const pr=await sb.from('profiles').insert({id:user.id,username:u});
+   if(pr.error){err('No se pudo crear el perfil: '+pr.error.message);return}
+  }else{
+   const r=await sb.auth.signInWithPassword({email,password:p});
+   if(r.error){err(msg(r.error.message));return}
+   user=r.data.user;
+  }
+  await afterLogin(user);$('p').value='';$('login').hidden=true;
+ }catch(e){err('Error de conexión. Inténtalo de nuevo.')}
+ finally{$('ok').disabled=false}};
+(async()=>{if(!sb)return;try{const r=await sb.auth.getSession();if(r.data.session)await afterLogin(r.data.session.user)}catch(e){}})();
 head();rec();
 })();
 </script>
