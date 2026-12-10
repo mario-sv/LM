@@ -42,20 +42,26 @@ canvas:focus{outline:none}
 #ck.bump{animation:bump .12s}
 @keyframes bump{50%{transform:scale(.93)}}
 #ck-shop{display:grid;gap:8px;width:100%}
+.lbs{background:#1b1e27;border-radius:14px;padding:4px 16px 18px;margin-top:28px}
+.lbs,.lbs *{color:#fff}
+.lbs h2{margin-top:14px}
+.lbs .card{background:#262a36;border-color:#3a4050}
+.lbs .me{margin-top:auto;padding-top:8px;border-top:1px solid #3a4050;font-size:13px}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:4}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
 </style>
 <script>window.LB=(g,v)=>{try{const k='lb_'+g,a=JSON.parse(localStorage.getItem(k))||[],u=window.USER||'invitado',x=a.find(z=>z.u===u);if(x){if(v<=x.s)return;x.s=v}else a.push({u,s:v});a.sort((m,n)=>n.s-m.s);localStorage.setItem(k,JSON.stringify(a.slice(0,10)))}catch(err){}};window.USER=null;try{window.USER=localStorage.getItem('hubuser')||null}catch(e){}</script>
 </head><body>
-<header><h1>🎮 Mini Arcade</h1><div><span id="who"></span> <button id="lb" class="pri"></button></div></header>
+<header><h1>🎮 Mini Arcade</h1><div><span id="who"></span> <button id="lgb" class="pri"></button></div></header>
 
 <main id="home">
  <h2>Juegos</h2>
  <div class="grid">
-  <div class="card"><div class="em">🟧</div><h3>Salto Torre</h3><p>Salta de plataforma en plataforma y sube lo más alto posible.</p><p id="r1"></p><button class="pri" data-go="g1">Jugar</button></div>
-  <div class="card"><div class="em">🐍</div><h3>Serpiente</h3><p>Come manzanas y crece sin chocar contigo misma.</p><p id="r2"></p><button class="pri" data-go="g2">Jugar</button></div>
-  <div class="card"><div class="em">🍪</div><h3>Cookie Clicker</h3><p>Haz clic en la galleta y compra mejoras para producir más.</p><p id="r3"></p><button class="pri" data-go="g3">Jugar</button></div>
+  <div class="card"><div class="em">🟧</div><h3>Salto Torre</h3><p>Salta de plataforma en plataforma y sube lo más alto posible.</p><button class="pri" data-go="g1">Jugar</button></div>
+  <div class="card"><div class="em">🐍</div><h3>Serpiente</h3><p>Come manzanas y crece sin chocar contigo misma.</p><button class="pri" data-go="g2">Jugar</button></div>
+  <div class="card"><div class="em">🍪</div><h3>Cookie Clicker</h3><p>Haz clic en la galleta y compra mejoras para producir más.</p><button class="pri" data-go="g3">Jugar</button></div>
  </div>
- <h2>Clasificación</h2>
- <div class="grid" id="lb"></div>
+ <div class="lbs"><h2>Clasificación</h2><div class="grid" id="lb"></div></div>
 
 </main>
 
@@ -240,7 +246,6 @@ const pc=()=>(1+UP.reduce((a,u,i)=>a+(u.type==='c'?ck.l[i]*u.v:0),0))*mul();
 const ps=()=>UP.reduce((a,u,i)=>a+(u.type==='s'?ck.l[i]*u.v:0),0)*mul();
 const done=()=>ck.l.filter(x=>x>=10).length;
 function ckSave(){if(ck&&ck.k)LB('g3',Math.floor(ck.t));if(ck&&ck.k)try{localStorage.setItem(ck.k,JSON.stringify({c:ck.c,t:ck.t,l:ck.l,r:ck.r,m:ck.m,oc:ck.oc,os:ck.os,ec:ck.ec,es:ck.es}))}catch(e){}}
-function rec3(u){let q=null;try{q=JSON.parse(localStorage.getItem('ckprog2_'+u))}catch(e){}$('r3').textContent='Total: '+fmt(q&&q.t||0)+' galletas · Restauraciones: '+(q&&q.r||0)}
 function st(el,t){if(el.textContent!==t)el.textContent=t}
 function pop(x,y,n,small){const el=document.createElement('div');el.className='pop';el.textContent='+'+nf(n)+(small?'':(n>=2?' galletas':' galleta'));
  el.style.left=(x+(Math.random()*40-20))+'px';el.style.top=y+'px';
@@ -278,21 +283,24 @@ setInterval(()=>{if(!window.G3on||!ck)return;const cs=$('cur').children;if(!cs.l
  el.classList.remove('pk');void el.offsetWidth;el.classList.add('pk');const r=el.getBoundingClientRect();pop(r.left+r.width/2,r.top,ps()/5,1);
  const b=$('ck');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')},200);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function lbR(){const T=[['g1','🟧 Salto Torre','m'],['g2','🐍 Serpiente','puntos'],['g3','🍪 Cookie Clicker','galletas']];
+function lbR(){const u=window.USER||'invitado',rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+ let cp=0;try{cp=Math.floor(JSON.parse(rd('ckprog2_'+u)).t)||0}catch(e){}
+ const mine={g1:+rd('stbest_'+u)||0,g2:+rd('snbest_'+u)||0,g3:cp};
+ const T=[['g1','🟧 Salto Torre','m'],['g2','🐍 Serpiente','puntos'],['g3','🍪 Cookie Clicker','galletas']];
  $('lb').innerHTML=T.map(t=>{let a=[];try{a=JSON.parse(localStorage.getItem('lb_'+t[0]))||[]}catch(e){}
-  return `<div class="card"><h3>${t[1]}</h3>`+(a.length?'<ol style="margin:0;padding-left:22px;font-size:14px">'+a.slice(0,5).map(x=>`<li>${esc(x.u)} · <b>${fmt(x.s)}</b> ${t[2]}</li>`).join('')+'</ol>':'<p>Aún sin puntuaciones.</p>')+'</div>'}).join('')}
+  return `<div class="card"><h3>${t[1]}</h3>`+(a.length?'<ol style="margin:0;padding-left:22px;font-size:14px">'+a.slice(0,5).map(x=>`<li>${esc(x.u)} · <b>${fmt(x.s)}</b> ${t[2]}</li>`).join('')+'</ol>':'<p>Aún sin puntuaciones.</p>')+`<p class="me">Tu mejor marca (${esc(u)}): <b>${fmt(mine[t[0]])}</b> ${t[2]}</p></div>`}).join('')}
 function rec(){const u=window.USER||'invitado',g=k=>{try{return localStorage.getItem(k)||0}catch(e){return 0}};
- $('r1').textContent='Récord: '+g('stbest_'+u)+' m';$('r2').textContent='Récord: '+g('snbest_'+u)+' puntos';rec3(u);lbR()}
-function head(){$('who').textContent=window.USER?'👤 '+window.USER:'';$('lb').textContent=window.USER?'Salir':'Iniciar sesión'}
+ lbR()}
+function head(){$('who').textContent=window.USER?'👤 '+window.USER:'';$('lgb').textContent=window.USER?'Salir':'Iniciar sesión'}
 function view(v){ckSave();['home','g1','g2','g3'].forEach(k=>$(k).hidden=k!==v);window.G1on=v==='g1';window.G2on=v==='g2';window.G3on=v==='g3';
  if(v==='home')rec();if(v==='g1')G1enter();if(v==='g2')G2enter();if(v==='g3')G3enter();window.scrollTo(0,0)}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>view(b.dataset.go));
-$('lb').onclick=()=>{if(window.USER){window.USER=null;try{localStorage.removeItem('hubuser')}catch(e){}head();rec()}else{$('err').textContent='';$('login').hidden=false;$('u').focus()}};
+$('lgb').onclick=()=>{if(window.USER){view('home');window.USER=null;try{localStorage.removeItem('hubuser')}catch(e){}head();rec()}else{$('err').textContent='';$('login').hidden=false;$('u').focus()}};
 $('cancel').onclick=()=>$('login').hidden=true;
 $('ok').onclick=()=>{const u=$('u').value.trim(),p=$('p').value;
  if(u.length<3){$('err').textContent='El usuario necesita al menos 3 caracteres.';return}
  if(p.length<4){$('err').textContent='La contraseña necesita al menos 4 caracteres.';return}
- window.USER=u;try{localStorage.setItem('hubuser',u)}catch(e){}$('p').value='';$('login').hidden=true;head();rec()};
+ view('home');window.USER=u;try{localStorage.setItem('hubuser',u)}catch(e){}$('p').value='';$('login').hidden=true;head();rec()};
 head();rec();
 })();
 </script>
