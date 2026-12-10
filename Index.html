@@ -43,7 +43,7 @@ canvas:focus{outline:none}
 @keyframes bump{50%{transform:scale(.93)}}
 #ck-shop{display:grid;gap:8px;width:100%}
 </style>
-<script>window.USER=null;try{window.USER=localStorage.getItem('hubuser')||null}catch(e){}</script>
+<script>window.LB=(g,v)=>{try{const k='lb_'+g,a=JSON.parse(localStorage.getItem(k))||[],u=window.USER||'invitado',x=a.find(z=>z.u===u);if(x){if(v<=x.s)return;x.s=v}else a.push({u,s:v});a.sort((m,n)=>n.s-m.s);localStorage.setItem(k,JSON.stringify(a.slice(0,10)))}catch(err){}};window.USER=null;try{window.USER=localStorage.getItem('hubuser')||null}catch(e){}</script>
 </head><body>
 <header><h1>🎮 Mini Arcade</h1><div><span id="who"></span> <button id="lb" class="pri"></button></div></header>
 
@@ -54,8 +54,9 @@ canvas:focus{outline:none}
   <div class="card"><div class="em">🐍</div><h3>Serpiente</h3><p>Come manzanas y crece sin chocar contigo misma.</p><p id="r2"></p><button class="pri" data-go="g2">Jugar</button></div>
   <div class="card"><div class="em">🍪</div><h3>Cookie Clicker</h3><p>Haz clic en la galleta y compra mejoras para producir más.</p><p id="r3"></p><button class="pri" data-go="g3">Jugar</button></div>
  </div>
- <h2>Tienda</h2>
- <div class="grid" id="shop"></div>
+ <h2>Clasificación</h2>
+ <div class="grid" id="lb"></div>
+
 </main>
 
 <section id="g1" hidden class="center"><div class="wrap"><button data-go="home">← Menú</button></div><canvas id="c1" tabindex="0"></canvas><p class="hint">← → / A D para moverte · en móvil toca el lado izquierdo o derecho · Espacio/Enter para empezar</p></section>
@@ -69,13 +70,13 @@ canvas:focus{outline:none}
 <button id="ck-st" style="width:100%">🛒 Tienda de skins</button>
 <div id="ck-shop" hidden></div>
 <div id="ck-up" style="display:grid;gap:8px;width:100%"></div>
-<p class="hint">Tu progreso se guarda automáticamente en este navegador.</p></div></section>
+</div></section>
 
 <div id="login" class="ov" hidden><div class="box">
  <b>Iniciar sesión</b>
  <input id="u" placeholder="Usuario (mín. 3 caracteres)" autocomplete="off">
  <input id="p" type="password" placeholder="Contraseña (mín. 4 caracteres)">
- <p class="small">Demo local: no hay servidor y la contraseña no se guarda. No uses una contraseña real. Solo se usa tu nombre para guardar tus récords en este navegador.</p>
+
  <p id="err" class="small" style="color:#e53935"></p>
  <button class="pri" id="ok">Entrar</button><button id="cancel">Cancelar</button>
 </div></div>
@@ -87,6 +88,7 @@ const cv=document.getElementById('c1'),ctx=cv.getContext('2d'),W=400,H=600;cv.wi
 let P,plats,state='menu',score=0,best=0,keys={},touch=0,top,frame=0,lastT='n',lastL=1,banner=0,msg='',msgT=0;
 try{best=+localStorage.getItem('stbest_'+(window.USER||'invitado'))||0}catch(e){}
 const lvl=()=>1+Math.floor(score/1200);
+const STARS=Array.from({length:70},()=>[Math.random()*400,Math.random()*600,1+Math.random()*1.6]);
 function reset(){score=0;frame=0;plats=[];lastT='n';lastL=1;banner=0;msgT=0;
  P={x:186,y:480,vy:-11,vx:0,w:28,h:28,slow:0,dir:1};
  plats.push({x:150,y:520,w:100,bw:100,t:'n',vx:0,ph:0,hf:.5});top=520;while(top>-60)gen();}
@@ -106,8 +108,8 @@ function gen(){
  }
  plats.push(p);
 }
-const hzRect=p=>({x:p.x+p.hf*(p.w-20),y:p.y-18,w:20,h:18});
-function die(){state='over';if(Math.floor(score/10)>best){best=Math.floor(score/10);try{localStorage.setItem('stbest_'+(window.USER||'invitado'),best)}catch(e){}}}
+const hzRect=p=>{const sp=p.haz==='spike',w=sp?10:20,h=sp?9:18;return{x:p.x+p.hf*(p.w-w),y:p.y-h,w,h}};
+function die(){state='over';LB('g1',Math.floor(score/10));if(Math.floor(score/10)>best){best=Math.floor(score/10);try{localStorage.setItem('stbest_'+(window.USER||'invitado'),best)}catch(e){}}}
 function step(){
  frame++;
  const ax=Math.max(-1,Math.min(1,((keys.ArrowRight||keys.d||keys.D)?1:0)-((keys.ArrowLeft||keys.a||keys.A)?1:0)+touch));
@@ -141,6 +143,7 @@ function draw(){
  const L=lvl(),hue=Math.max(215-L*22,200-L*22+360)%360;
  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,`hsl(${(210+L*30)%360},60%,${Math.max(18,60-L*6)}%)`);g.addColorStop(1,`hsl(${(210+L*30)%360},50%,${Math.max(30,80-L*5)}%)`);
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ if(L>=4){const sg=ctx.createLinearGradient(0,0,0,H);sg.addColorStop(0,'#02030a');sg.addColorStop(1,'#101638');ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';for(const q of STARS){const y=(q[1]+score*0.15*q[2])%H;ctx.globalAlpha=0.55+0.45*Math.sin(frame/20+q[0]);ctx.fillRect(q[0],y,q[2],q[2])}ctx.globalAlpha=1}
  if(plats){
   for(const p of plats){
    ctx.globalAlpha=p.fall?0.5:1;
@@ -149,7 +152,7 @@ function draw(){
    if(p.t==='b'){ctx.strokeStyle='#5d4037';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x+p.w*.3,p.y);ctx.lineTo(p.x+p.w*.4,p.y+12);ctx.moveTo(p.x+p.w*.7,p.y);ctx.lineTo(p.x+p.w*.6,p.y+12);ctx.stroke()}
    const h=hzRect(p);
    if(p.spring){ctx.fillStyle='#e53935';ctx.fillRect(h.x+2,h.y+10,16,8);ctx.fillStyle='#fdd835';ctx.fillRect(h.x+4,h.y+4,12,6)}
-   if(p.haz==='spike'){ctx.save();ctx.fillStyle='#ff1030';ctx.shadowColor='#ff0030';ctx.shadowBlur=14;for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(h.x+i*7,h.y+18);ctx.lineTo(h.x+i*7+3.5,h.y);ctx.lineTo(h.x+i*7+7,h.y+18);ctx.fill()}ctx.restore()}
+   if(p.haz==='spike'){ctx.save();ctx.fillStyle='#ff1030';ctx.shadowColor='#ff0030';ctx.shadowBlur=14;for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(h.x+i*3.5,h.y+9);ctx.lineTo(h.x+i*3.5+1.75,h.y);ctx.lineTo(h.x+i*3.5+3.5,h.y+9);ctx.fill()}ctx.restore()}
    if(p.haz==='slime'){ctx.fillStyle='#8e24aa';ctx.beginPath();ctx.ellipse(h.x+10,h.y+12,11,8,0,Math.PI,0);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(h.x+6,h.y+7,3,3);ctx.fillRect(h.x+12,h.y+7,3,3)}
    ctx.globalAlpha=1;
   }
@@ -195,7 +198,7 @@ const bk=()=>'snbest_'+(window.USER||'invitado');
 function food(){do{f={x:Math.random()*N|0,y:Math.random()*N|0}}while(s.some(p=>p.x===f.x&&p.y===f.y))}
 function rst(){s=[{x:7,y:7},{x:6,y:7},{x:5,y:7}];d=nd={x:1,y:0};sc=0;food()}
 function tick(){d=nd;const h={x:(s[0].x+d.x+N)%N,y:(s[0].y+d.y+N)%N};
- if(s.some(p=>p.x===h.x&&p.y===h.y)){st='over';if(sc>best){best=sc;try{localStorage.setItem(bk(),best)}catch(e){}}return}
+ if(s.some(p=>p.x===h.x&&p.y===h.y)){st='over';LB('g2',sc);if(sc>best){best=sc;try{localStorage.setItem(bk(),best)}catch(e){}}return}
  s.unshift(h);if(h.x===f.x&&h.y===f.y){sc++;food()}else s.pop()}
 function go(a,b){if(!(a===-d.x&&b===-d.y))nd={x:a,y:b}}
 function start(){rst();st='play'}
@@ -236,7 +239,7 @@ const price=i=>Math.ceil(UP[i].cost*Math.pow(1.15,ck.l[i]));
 const pc=()=>(1+UP.reduce((a,u,i)=>a+(u.type==='c'?ck.l[i]*u.v:0),0))*mul();
 const ps=()=>UP.reduce((a,u,i)=>a+(u.type==='s'?ck.l[i]*u.v:0),0)*mul();
 const done=()=>ck.l.filter(x=>x>=10).length;
-function ckSave(){if(ck&&ck.k)try{localStorage.setItem(ck.k,JSON.stringify({c:ck.c,t:ck.t,l:ck.l,r:ck.r,m:ck.m,oc:ck.oc,os:ck.os,ec:ck.ec,es:ck.es}))}catch(e){}}
+function ckSave(){if(ck&&ck.k)LB('g3',Math.floor(ck.t));if(ck&&ck.k)try{localStorage.setItem(ck.k,JSON.stringify({c:ck.c,t:ck.t,l:ck.l,r:ck.r,m:ck.m,oc:ck.oc,os:ck.os,ec:ck.ec,es:ck.es}))}catch(e){}}
 function rec3(u){let q=null;try{q=JSON.parse(localStorage.getItem('ckprog2_'+u))}catch(e){}$('r3').textContent='Total: '+fmt(q&&q.t||0)+' galletas · Restauraciones: '+(q&&q.r||0)}
 function st(el,t){if(el.textContent!==t)el.textContent=t}
 function pop(x,y,n,small){const el=document.createElement('div');el.className='pop';el.textContent='+'+nf(n)+(small?'':(n>=2?' galletas':' galleta'));
@@ -274,10 +277,12 @@ let tk=0;setInterval(()=>{if(!window.G3on||!ck)return;const g=ps()/10;ck.c+=g;ck
 setInterval(()=>{if(!window.G3on||!ck)return;const cs=$('cur').children;if(!cs.length)return;const el=cs[Math.random()*cs.length|0];
  el.classList.remove('pk');void el.offsetWidth;el.classList.add('pk');const r=el.getBoundingClientRect();pop(r.left+r.width/2,r.top,ps()/5,1);
  const b=$('ck');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')},200);
-const items=[['🧢','Gorra Arcade'],['👕','Camiseta pixel'],['☕','Taza de jugador'],['🪙','Pack de monedas'],['🎨','Skin dorada'],['🎧','Banda sonora']];
-$('shop').innerHTML=items.map(i=>`<div class="card"><div class="em">${i[0]}</div><h3>${i[1]}</h3><p class="soon">Próximamente...</p><button disabled>Próximamente...</button></div>`).join('');
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function lbR(){const T=[['g1','🟧 Salto Torre','m'],['g2','🐍 Serpiente','puntos'],['g3','🍪 Cookie Clicker','galletas']];
+ $('lb').innerHTML=T.map(t=>{let a=[];try{a=JSON.parse(localStorage.getItem('lb_'+t[0]))||[]}catch(e){}
+  return `<div class="card"><h3>${t[1]}</h3>`+(a.length?'<ol style="margin:0;padding-left:22px;font-size:14px">'+a.slice(0,5).map(x=>`<li>${esc(x.u)} · <b>${fmt(x.s)}</b> ${t[2]}</li>`).join('')+'</ol>':'<p>Aún sin puntuaciones.</p>')+'</div>'}).join('')}
 function rec(){const u=window.USER||'invitado',g=k=>{try{return localStorage.getItem(k)||0}catch(e){return 0}};
- $('r1').textContent='Récord: '+g('stbest_'+u)+' m';$('r2').textContent='Récord: '+g('snbest_'+u)+' puntos';rec3(u)}
+ $('r1').textContent='Récord: '+g('stbest_'+u)+' m';$('r2').textContent='Récord: '+g('snbest_'+u)+' puntos';rec3(u);lbR()}
 function head(){$('who').textContent=window.USER?'👤 '+window.USER:'';$('lb').textContent=window.USER?'Salir':'Iniciar sesión'}
 function view(v){ckSave();['home','g1','g2','g3'].forEach(k=>$(k).hidden=k!==v);window.G1on=v==='g1';window.G2on=v==='g2';window.G3on=v==='g3';
  if(v==='home')rec();if(v==='g1')G1enter();if(v==='g2')G2enter();if(v==='g3')G3enter();window.scrollTo(0,0)}
